@@ -1,6 +1,6 @@
 {
   "name": "y-icons",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "独自アイコン（MDI互換）。単一の真実の源（icons/ 配下のSVG群）から、Vue/Vuetify用アイコンセット・生SVG/d-map・Figma用アイコンフォントを生成・配布する。",
   "type": "module",
   "license": "MIT",
