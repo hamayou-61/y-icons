@@ -24,7 +24,11 @@ export const yIconSet: IconSet = {
     const name = String(props.icon)
     const path = yIconPaths[name]
 
-    if (path === undefined && process.env.NODE_ENV !== 'production') {
+    if (
+      path === undefined &&
+      typeof process !== 'undefined' &&
+      process.env?.NODE_ENV !== 'production'
+    ) {
       // eslint-disable-next-line no-console
       console.warn(`[y-icons] Unknown custom icon: "y:${name}"`)
     }

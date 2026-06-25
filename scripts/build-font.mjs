@@ -8,7 +8,7 @@
  *   2. **リガチャ**（アイコン名そのもの。例: "inventory-transfer"）
  *      → Figma/エディタで **名前を打つとアイコンに変わる**（MDIより楽）
  *
- * 出力（dist/font/）: y-icons.ttf / .woff / .woff2 / .css ＋ codepoints.json 更新。
+ * 出力（dist/font/）: y-icons.ttf / .woff / .woff2 / .css / .html（チートシート）＋ codepoints.json 更新。
  *
  * 内部: svgicons2svgfont（SVGフォント＋リガチャ）→ svg2ttf → ttf2woff / ttf2woff2。
  * コードポイントは リポ直下 codepoints.json で固定（追記専用）。
@@ -97,6 +97,47 @@ const buildCss = (cps, names) => {
   return face + classes + '\n'
 }
 
+/** チートシート HTML（各アイコンのグリフ・名前・コードポイントを一覧表示） */
+const buildHtml = (cps, names) => {
+  const cells = names
+    .map(
+      (n) => `    <figure>
+      <span class="glyph yicon yicon-${n}"></span>
+      <figcaption><code>${n}</code><small>U+${toHex(cps[n]).toUpperCase()}</small></figcaption>
+    </figure>`,
+    )
+    .join('\n')
+  return `<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>${FONT_NAME} cheatsheet</title>
+<link rel="stylesheet" href="./${FONT_NAME}.css" />
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem; color: #222; }
+  h1 { font-size: 1.25rem; }
+  h1 small { color: #999; font-weight: normal; }
+  p { color: #666; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1rem; }
+  figure { margin: 0; padding: 1rem; border: 1px solid #eee; border-radius: 8px; text-align: center; }
+  .glyph { font-size: 2.5rem; line-height: 1; }
+  figcaption { margin-top: .5rem; display: flex; flex-direction: column; gap: .2rem; }
+  code { font-size: .8rem; word-break: break-all; }
+  small { color: #999; font-size: .7rem; }
+</style>
+</head>
+<body>
+  <h1>${FONT_NAME} <small>(${names.length} icons)</small></h1>
+  <p>Figma/エディタで名前（例: <code>${names[0] ?? 'icon-name'}</code>）を打つとアイコンに変わります（リガチャ）。</p>
+  <div class="grid">
+${cells}
+  </div>
+</body>
+</html>
+`
+}
+
 const main = async () => {
   if (!existsSync(FONT_OUT)) mkdirSync(FONT_OUT, { recursive: true })
 
@@ -131,6 +172,7 @@ const main = async () => {
   writeFileSync(join(FONT_OUT, `${FONT_NAME}.woff`), woff)
   writeFileSync(join(FONT_OUT, `${FONT_NAME}.woff2`), woff2)
   writeFileSync(join(FONT_OUT, `${FONT_NAME}.css`), buildCss(cps, names))
+  writeFileSync(join(FONT_OUT, `${FONT_NAME}.html`), buildHtml(cps, names))
 
   // 安定割当を更新（コミット対象）。dist にも同梱。
   writeFileSync(CODEPOINTS_SRC, JSON.stringify(cps, null, 2) + '\n')

@@ -24,6 +24,8 @@
     "./svg/*": "./dist/svg/*"
   },
   "scripts": {
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prebuild": "npm run clean",
     "build": "node scripts/build-set.mjs && node scripts/build-font.mjs && tsc -p tsconfig.build.json",
     "build:set": "node scripts/build-set.mjs",
     "build:font": "node scripts/build-font.mjs",
