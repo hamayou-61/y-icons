@@ -1,0 +1,11 @@
+node_modules/
+dist/
+docs/
+storybook-static/
+*.log
+*.tgz
+.DS_Store
+.claude/settings.local.json
+
+# 候補SVGは作業中データ（SoT は icons/）。MDI参照(references.json)もリポジトリに残さない
+candidates/

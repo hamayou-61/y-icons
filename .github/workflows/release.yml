@@ -1,0 +1,49 @@
+name: Release
+
+# GitHub Release を publish したときに、npm パッケージを配布し、
+# Figma 用フォントをリリース資産として添付する。
+#
+# 【稼働前に決める/設定すること（TODO）】
+# - registry を確定（GitHub Packages 例: npm.pkg.github.com / または npm private org）。
+# - package.json の `"private": true` を外し、`"publishConfig": { "registry": "<確定したURL>" }` を設定。
+# - GitHub Packages 以外を使う場合は NODE_AUTH_TOKEN に対応するシークレットを設定。
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # リリース資産（フォント）アップロード用
+      packages: write # GitHub Packages への publish 用
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          # registry 確定後に調整（GitHub Packages を仮置き）
+          registry-url: https://npm.pkg.github.com
+
+      - run: npm ci
+      - run: npm run build
+
+      # コード配布: y-icons を registry へ publish
+      # （package.json の private を外し publishConfig を設定してから有効化）
+      - name: npm publish
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Figma 配布: フォント実体とチートシート・コードポイント表をリリースに添付
+      - name: フォントをリリース資産として添付
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/font/y-icons.ttf
+            dist/font/y-icons.woff
+            dist/font/y-icons.woff2
+            dist/font/y-icons.html
+            dist/font/codepoints.json

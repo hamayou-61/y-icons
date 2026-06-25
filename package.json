@@ -1,0 +1,62 @@
+{
+  "name": "y-icons",
+  "version": "0.0.0",
+  "description": "独自アイコン（MDI互換）。単一の真実の源（icons/ 配下のSVG群）から、Vue/Vuetify用アイコンセット・生SVG/d-map・Figma用アイコンフォントを生成・配布する。",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hamayou-61/y-icons.git"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./vuetify": {
+      "types": "./dist/vuetify.d.ts",
+      "import": "./dist/vuetify.js"
+    },
+    "./font/*": "./dist/font/*",
+    "./svg/*": "./dist/svg/*"
+  },
+  "scripts": {
+    "build": "node scripts/build-set.mjs && node scripts/build-font.mjs && tsc -p tsconfig.build.json",
+    "build:set": "node scripts/build-set.mjs",
+    "build:font": "node scripts/build-font.mjs",
+    "storybook": "storybook dev -p 6007",
+    "build-storybook": "storybook build",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "vue": ">=3.4",
+    "vuetify": ">=3.5"
+  },
+  "peerDependenciesMeta": {
+    "vue": {
+      "optional": true
+    },
+    "vuetify": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@storybook/addon-essentials": "^8.6.14",
+    "@storybook/vue3-vite": "^8.6.14",
+    "@types/node": "^20.19.43",
+    "storybook": "^8.6.14",
+    "svg-path-bounds": "^1.0.2",
+    "svg2ttf": "^6.1.0",
+    "svgicons2svgfont": "^12.0.0",
+    "svgo": "^3.3.2",
+    "ttf2woff": "^3.0.0",
+    "ttf2woff2": "^5.0.0",
+    "typescript": "^5.4.0",
+    "vite": "^5.4.0",
+    "vue": "^3.5.13",
+    "vuetify": "^3.5.0"
+  }
+}

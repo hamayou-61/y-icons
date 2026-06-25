@@ -1,0 +1,45 @@
+name: CI
+
+# PR / main への push でビルドと整合性を検証する。
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      # set（registry/svg）+ font（ttf/woff）+ tsc を一括ビルド。
+      # build:set が各 SVG の仕様（単一path・fillなし・24グリッドbbox）を検証する。
+      - run: npm run build
+
+      # 生成物の再生成し忘れを検出する（SoT=icons/ を変えたら build が必須）。
+      - name: 生成物のドリフト検査
+        run: |
+          git diff --exit-code src/registry.generated.ts codepoints.json \
+            || { echo "::error::icons/ を変更したら 'npm run build' を実行し、src/registry.generated.ts と codepoints.json をコミットしてください"; exit 1; }
+
+      # push のたびに生成されたアイコンフォントをダウンロード可能な成果物として保存する。
+      # （正式配布は Release 時に release.yml が GitHub Releases へ添付する）
+      - name: アイコンフォントを成果物としてアップロード
+        uses: actions/upload-artifact@v4
+        with:
+          name: y-icons-font
+          path: |
+            dist/font/y-icons.ttf
+            dist/font/y-icons.woff
+            dist/font/y-icons.woff2
+            dist/font/y-icons.css
+            dist/font/y-icons.html
+            dist/font/codepoints.json
+          if-no-files-found: error
